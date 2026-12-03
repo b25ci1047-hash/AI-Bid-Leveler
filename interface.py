@@ -1,8 +1,11 @@
 import streamlit as stl
 from pathlib import Path
 from core.extraction import extract_document
-from core.structuring import structure_buyer
-from core.structuring import structure_supplier
+from core.structuring import structure_buyer, structure_supplier, compare_bids
+from core.validation import validate
+
+buyer_structured = None
+supplier_list = []
 
 stl.header("Buyer Requirements")
 buyer = stl.file_uploader(
@@ -27,10 +30,8 @@ if buyer:
     file_path.write_bytes(buyer.getvalue())
     buyer_data = extract_document(str(file_path))
     buyer_structured= structure_buyer(buyer_data["text"])
-    stl.json(buyer_structured.model_dump())
 
 if supplier:
-    supplier_list = []
     for file in supplier:
         stl.success(f"Supplier file uploaded: {file.name}")
         doc = Path("files/supplier")
@@ -40,4 +41,11 @@ if supplier:
         supplier_data = extract_document(str(file_path))
         supplier_structured = structure_supplier(supplier_data["text"])
         supplier_list.append(supplier_structured)
-    stl.json([item.model_dump() for item in supplier_list])
+
+if (buyer_structured and len(supplier_list) > 0 ):
+    validation_list = []
+    for data in supplier_list:
+        validation = compare_bids(buyer_structured, data)
+        final_validation = validate(validation)
+        validation_list.append(final_validation)
+    stl.json([item.model_dump() for item in validation_list])

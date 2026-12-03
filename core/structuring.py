@@ -47,16 +47,30 @@ def compare_bids(buyer: Buyer, supplier: Supplier):
     response = client.models.generate_content(
         model="gemini-3.5-flash-lite",
         contents=f"""
-        Compare the supplier's quotation against the buyer's
-        requirements. Mark a comparison as "meets" if the 
-        supplier satisfies the buyer's requirement.Mark it 
-        as "deviation" if the supplier explicitly fails to 
-        satisfy the requirement. Mark it as "unknown" if the 
-        necessary information is missing. Mark it as 
-        "needs_review" if the information is ambiguous or 
-        cannot be reliably compared. Do not invent, assume, 
-        or modify any values. Do not treat missing information 
-        as compliance.
+        Compare every buyer product against the supplier's quoted 
+        products as well as every buyer requirement against the 
+        supplier's offers. Do not skip products or requirements. 
+        Determine the comparison direction: 'lower' if there is a 
+        maximum acceptable value, 'higher' if there is a minimum
+        acceptable value, and 'boolean' when something has to be present
+        or fulfilled. If the direction is defined, the status will be None.
+        Extract the buyer's target value and the supplier's offered value.
+        Do not invent or modify any value. If supplier has not provided 
+        any information, mark the status as 'unknown'. If the requirement 
+        or supplier offer is ambiguous, contradictory, or cannot be 
+        reliably interpreted, set status to 'needs_review'. Include the 
+        supplier's name in the response. Provide evidence for each 
+        comparison. Always include the source document's name and page 
+        number when available. Include the exact relevant excerpt from 
+        the document. Do not fabricate page numbers or excerpts. If no 
+        consistent supporting evidence is available, return an empty 
+        evidence list. Provide a confidence score between 0 and 1, 
+        reflecting how reliably the information and evidence support
+        interpretation. Do not assign high confidence to ambiguous
+        or unsupported information. Set human_review_required to True 
+        whenever the status is 'unknown' or 'needs_review'. Otherwise, 
+        set it to False. Provide a review_reason explaining why human 
+        intervention is necessary. If no review is required, set it to None.
         Buyer data: {buyer.model_dump_json()}, 
         Supplier data: {supplier.model_dump_json()}
         """,
