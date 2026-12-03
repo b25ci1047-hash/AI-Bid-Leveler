@@ -1,8 +1,7 @@
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
-from core.classes import Buyer
-from core.classes import Supplier
+from core.classes import Buyer, Supplier, Validation_supplier
 
 load_dotenv()
 client = genai.Client()
@@ -43,3 +42,27 @@ def structure_supplier(text):
         )
     )
     return Supplier.model_validate_json(response.text)
+
+def compare_bids(buyer: Buyer, supplier: Supplier):
+    response = client.models.generate_content(
+        model="gemini-3.5-flash-lite",
+        contents=f"""
+        Compare the supplier's quotation against the buyer's
+        requirements. Mark a comparison as "meets" if the 
+        supplier satisfies the buyer's requirement.Mark it 
+        as "deviation" if the supplier explicitly fails to 
+        satisfy the requirement. Mark it as "unknown" if the 
+        necessary information is missing. Mark it as 
+        "needs_review" if the information is ambiguous or 
+        cannot be reliably compared. Do not invent, assume, 
+        or modify any values. Do not treat missing information 
+        as compliance.
+        Buyer data: {buyer.model_dump_json()}, 
+        Supplier data: {supplier.model_dump_json()}
+        """,
+        config=types.GenerateContentConfig(
+            response_mime_type="application/json",
+            response_schema=Validation_supplier,
+        )
+    )
+    return Validation_supplier.model_validate_json(response.text)

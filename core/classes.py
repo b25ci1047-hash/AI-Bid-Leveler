@@ -1,4 +1,5 @@
 from pydantic import BaseModel, Field
+from typing import Literal
 
 class Product(BaseModel):
     description: str
@@ -16,7 +17,7 @@ class Buyer(BaseModel):
 
 class Product_supplier(BaseModel):
     description: str
-    quantity: float
+    quantity: float | None = None
     unit_quantity: str | None = None
     price: float | None = None 
     price_scale: str | None = None 
@@ -36,4 +37,16 @@ class Supplier_individual(BaseModel):
 class Supplier(BaseModel):
     supplier_name: str
     quotation: list[Supplier_individual]
+
+class Validation_result(BaseModel):
+    buyer_requirement: str
+    supplier_offer: str | None = None
+    unit: str | None = None
+    direction: Literal["lower", "higher", "boolean"] | None = None
+    status: Literal["meets", "deviation", "unknown", "needs_review"]
+    explanation: str
+
+class Validation_supplier(BaseModel):
+    name: str
+    results: list[Validation_result] = Field(min_length=1)
     
