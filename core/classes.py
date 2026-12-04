@@ -47,10 +47,12 @@ class Validation_result(BaseModel):
     buyer_requirement: str
     supplier_offer: str | None = None
     direction: Literal["lower", "higher", "boolean"] | None = None
-    target: str | None = None
-    supplier_value: str | None = None
-    status: Literal["unknown", "needs_review"] | None = None
-    evidence: list[Evidence] = Field(default_factory=list)
+    target_number: float | None = None
+    target_text: str | None = None
+    offer_number: float | None = None
+    offer_text: str | None = None
+    status: Literal["unknown", "needs_review", "meets", "deviation"] | None = None
+    evidence: list[Evidence] = Field(min_length=1)
     confidence: float | None = Field(default=None, ge=0, le=1)
     human_review_required: bool
     review_reason: str | None = None
