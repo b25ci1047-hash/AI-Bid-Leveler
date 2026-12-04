@@ -1,11 +1,4 @@
 
-weights = {
-    "price": 40,
-    "delivery_days": 25,
-    "warranty": 20,
-    "iso_certified": 15
-}
-
 
 def calculate_weighted_scores(quotations, requirements, weights):
 
