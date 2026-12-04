@@ -49,10 +49,11 @@ class Validation_result(BaseModel):
     direction: Literal["lower", "higher", "boolean"] | None = None
     target: str | None = None
     supplier_value: str | None = None
-    status: Literal["unknown", "needs_review"] | None = None
+    status: Literal[ "meets",
+        "deviation","unknown", "needs_review"] | None = None
     evidence: list[Evidence] = Field(default_factory=list)
     confidence: float | None = Field(default=None, ge=0, le=1)
-    human_review_required: bool
+    human_review_required: bool 
     review_reason: str | None = None
 
 class Validation_supplier(BaseModel):
