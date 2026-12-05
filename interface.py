@@ -12,6 +12,8 @@ validation_list = []
 weight = None
 model_eval = None
 
+stl.title("AI Bid Leveler")
+
 stl.header("Buyer Requirements")
 buyer = stl.file_uploader(
     "Upload buyer requirement document",
@@ -54,7 +56,9 @@ if (buyer_structured and len(supplier_list) > 0 ):
         validation_list.append(final_validation)
 
 if validation_list:
-    if "bid_evaluation" not in stl.session_state:
+    if ("bid_evaluation" not in stl.session_state 
+        or stl.session_state.get("buyer_name") != buyer.name 
+        or stl.session_state.get("supplier_names") != [f.name for f in supplier]):
         weight = weights( buyer_structured, supplier_list, validation_list)
         final_scores = calculate_weighted_scores(weight)
         model_eval = FinalEval(weight, final_scores)

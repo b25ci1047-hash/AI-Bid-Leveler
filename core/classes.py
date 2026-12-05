@@ -1,21 +1,29 @@
 from pydantic import BaseModel, Field
 from typing import Literal
 
+class Evidence(BaseModel):
+    document_name: str
+    page: int | None = None
+    excerpt: str | None = None
+
 class Product(BaseModel):
     description: str
     quantity: float 
     unit: str | None = None
+    evidence: list[Evidence] = Field(default_factory=list)
 
 class Requirements(BaseModel):
     name: str
     value: str
     unit: str | None = None
+    evidence: list[Evidence] = Field(default_factory=list)
 
 class EvaluationWeight(BaseModel):
     criterion: str
     weight: float
     source: Literal["explicit", "inferred"]
     reason: str | None = None
+    evidence: list[Evidence] = Field(default_factory=list)
 
 class Buyer(BaseModel):
     products: list[Product] = Field(min_length = 1)
@@ -31,11 +39,13 @@ class Product_supplier(BaseModel):
     is_per_unit: bool | None = None
     total_price: float | None = None
     total_price_scale: str | None = None
+    evidence: list[Evidence] = Field(default_factory=list)
 
 class Supplier_offer(BaseModel):
     name: str
     value: str
     unit: str | None = None
+    evidence: list[Evidence] = Field(default_factory=list)
 
 class Supplier_individual(BaseModel):
     products_supplier: list[Product_supplier] = Field(min_length=1)
@@ -44,11 +54,6 @@ class Supplier_individual(BaseModel):
 class Supplier(BaseModel):
     supplier_name: str
     quotation: list[Supplier_individual]
-
-class Evidence(BaseModel):
-    document_name: str
-    page: int | None = None
-    excerpt: str | None = None
 
 class Validation_result(BaseModel):
     buyer_requirement: str
@@ -59,7 +64,7 @@ class Validation_result(BaseModel):
     offer_number: float | None = None
     offer_text: str | None = None
     status: Literal["unknown", "needs_review", "meets", "deviation"] | None = None
-    evidence: list[Evidence] = Field(min_length=1)
+    evidence: list[Evidence] = Field(default_factory=list)
     confidence: float | None = Field(default=None, ge=0, le=1)
     human_review_required: bool
     review_reason: str | None = None
