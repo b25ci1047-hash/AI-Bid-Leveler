@@ -76,7 +76,7 @@ if validation_list:
     stl.subheader("Supplier Scoring")
     stl.json(final_scores)
     stl.subheader("Final Evaluation")
-    stl.json(model_eval)
+    stl.json(model_eval.model_dump())
 
     stl.write("Do you want to save the files used by the model for evaluation?")
     if stl.button("YES"): stl.session_state["show_downloads"] = True

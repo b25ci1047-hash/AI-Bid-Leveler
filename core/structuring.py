@@ -590,7 +590,7 @@ def FinalEval(weight: SupplierWeights, final_scores):
         Return a comparative summary covering the important suppliers.
         Use only information contained in the supplied evaluation and Python results.
         Do not modify or recalculate any numerical scores.
-        Criterion evaluation: {weight.model_dump_json}
+        Criterion evaluation: {weight.model_dump_json()}
         Python weighted scoring results: {final_scores}
         """,
         config=types.GenerateContentConfig(

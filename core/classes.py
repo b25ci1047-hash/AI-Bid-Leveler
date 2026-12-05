@@ -77,6 +77,7 @@ class Criteria(BaseModel):
     name: str
     weight: float 
     value: float | None = None
+    direction: Literal["lower", "higher", "boolean"]
     status: Literal ["meets", "deviation", "unknown", "needs_review"]
     source: str | None = None
     confidence: float
