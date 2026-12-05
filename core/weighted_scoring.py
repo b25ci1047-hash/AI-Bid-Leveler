@@ -1,85 +1,87 @@
+def calculate_weighted_scores(evaluation_result):
+    if hasattr(evaluation_result, "model_dump"):
+        evaluation_result = evaluation_result.model_dump()
 
+    evaluations = evaluation_result["evaluations"]
 
-def calculate_weighted_scores(quotations, requirements, weights):
-
-    scores = {}
-
-    total_weight = sum(weights.values())
-
-    if total_weight != 100:
-        raise ValueError("Weights must add up to 100")
-
-    # Calculate scores for lower and higher criteria
-    for criterion, requirement in requirements.items():
-
-        direction = requirement["direction"]
-
-        values = [
-            quotation.get(criterion)
-            for quotation in quotations.values()
-            if quotation.get(criterion) is not None
-            and isinstance(quotation.get(criterion), (int, float))
-            and not isinstance(quotation.get(criterion), bool)
-        ]
-
-        if direction == "lower" and values:
-            best_value = min(values)
-
-        elif direction == "higher" and values:
-            best_value = max(values)
-
-        else:
-            best_value = None
-
-        # Calculate individual supplier scores
-        for supplier, quotation in quotations.items():
-
-            scores.setdefault(supplier, {})
-
-            value = quotation.get(criterion)
-
-            if value is None:
-                scores[supplier][criterion] = None
-
-            elif direction == "lower":
-                scores[supplier][criterion] = (
-                    100 if best_value == 0 and value == 0
-                    else (best_value / value * 100)
-                    if best_value is not None and value > 0
-                    else None
-                )
-
-            elif direction == "higher":
-                scores[supplier][criterion] = (
-                    100 if best_value == 0 and value == 0
-                    else (value / best_value * 100)
-                    if best_value is not None and best_value > 0
-                    else None
-                )
-
-            elif direction == "boolean":
-                scores[supplier][criterion] = (
-                    100 if value == requirement["value"] else 0
-                )
-
-            else:
-                scores[supplier][criterion] = None
-
-    # Calculate final weighted scores
     results = {}
 
-    for supplier, criterion_scores in scores.items():
+    # Collect raw numerical values across all suppliers
+    raw_values = {}
+
+    for evaluation in evaluations:
+        for criterion in evaluation["criterion"]:
+            name = criterion["name"].lower()
+
+            if "landed cost" in name or "delivery time" in name:
+                value = criterion["value"]
+                status = criterion["status"]
+
+                if (
+                    value is not None
+                    and status not in ("unknown", "needs_review")
+                ):
+                    raw_values.setdefault(criterion["name"], []).append(value)
+
+    for evaluation in evaluations:
+        supplier = evaluation["name"]
+        criterion_scores = {}
 
         weighted_total = 0
         available_weight = 0
+        total_weight = 0
 
-        for criterion, score in criterion_scores.items():
+        for criterion in evaluation["criterion"]:
+            name = criterion["name"]
+            weight = criterion["weight"]
+            value = criterion["value"]
+            status = criterion["status"]
 
-            weight = weights.get(criterion, 0)
+            total_weight += weight
+
+            # Ignore missing or uncertain values
+            if value is None or status in ("unknown", "needs_review"):
+                criterion_scores[name] = None
+                continue
+
+            # Min-max scaling for raw numerical criteria
+            if (
+                "landed cost" in name.lower()
+                or "delivery time" in name.lower()
+            ):
+                values = raw_values.get(name, [])
+
+                if not values:
+                    score = None
+                else:
+                    min_value = min(values)
+                    max_value = max(values)
+
+                    if max_value == min_value:
+                        score = 100
+                    else:
+                        # Lower value is better
+                        score = (
+                            (max_value - value)
+                            / (max_value - min_value)
+                        ) * 100
+
+            else:
+                # Gemini already provides a 0–100 qualitative score
+                score = max(0, min(100, value))
+
+            criterion_scores[name] = (
+                round(score, 2) if score is not None else None
+            )
 
             if score is not None:
                 weighted_total += score * weight
                 available_weight += weight
+
+        if not abs(total_weight - 100) < 0.001:
+            raise ValueError(
+                f"Weights for {supplier} must add up to 100"
+            )
 
         final_score = (
             weighted_total / available_weight

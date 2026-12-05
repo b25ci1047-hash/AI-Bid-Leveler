@@ -11,9 +11,16 @@ class Requirements(BaseModel):
     value: str
     unit: str | None = None
 
+class EvaluationWeight(BaseModel):
+    criterion: str
+    weight: float
+    source: Literal["explicit", "inferred"]
+    reason: str | None = None
+
 class Buyer(BaseModel):
     products: list[Product] = Field(min_length = 1)
     requirements: list[Requirements] = Field(min_length = 1)
+    evaluation_weights: list[EvaluationWeight] = Field(default_factory=list)
 
 class Product_supplier(BaseModel):
     description: str
@@ -60,3 +67,25 @@ class Validation_result(BaseModel):
 class Validation_supplier(BaseModel):
     name: str
     results: list[Validation_result] = Field(min_length=1)
+
+class Criteria(BaseModel):
+    name: str
+    weight: float 
+    value: float | None = None
+    status: Literal ["meets", "deviation", "unknown", "needs_review"]
+    source: str | None = None
+    confidence: float
+    remark: str | None = None
+
+class Given_weigths(BaseModel):
+    name: str
+    criterion: list[Criteria] = Field(default_factory=list)
+
+class SupplierWeights(BaseModel):
+    evaluations: list[Given_weigths]
+
+class FinalEvaluation(BaseModel):
+    recommendation: str
+    summary: str
+    confidence: float
+    human_review_required: bool
