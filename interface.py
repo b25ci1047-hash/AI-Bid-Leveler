@@ -99,11 +99,11 @@ if "bid_evaluation" in stl.session_state:
         stl.session_state["show_downloads"] = True
     if stl.session_state.get("show_downloads", False):
         files_to_save = {
-            "buyer_structured.json": buyer_structured.model_dump_json(),
-            "supplier_structured.json":json.dumps([item.model_dump() for item in supplier_list]),
-            "validation_results.json":json.dumps([item.model_dump() for item in validation_list]),
-            "weighted_evaluation.json":weight.model_dump_json(),
-            "weighted_scores.json":json.dumps(final_scores)
+            "buyer_structured.json": buyer_structured.model_dump_json(indent=4),
+            "supplier_structured.json":json.dumps([item.model_dump() for item in supplier_list], indent=4),
+            "validation_results.json":json.dumps([item.model_dump() for item in validation_list], indent=4),
+            "weighted_evaluation.json":weight.model_dump_json(indent=4),
+            "weighted_scores.json":json.dumps(final_scores, indent=4)
         }
         for filename, content in files_to_save.items():
             stl.download_button(
